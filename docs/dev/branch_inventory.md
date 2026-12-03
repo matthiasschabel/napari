@@ -1,12 +1,12 @@
 # Production fork branch inventory
 
 **Status:** Active
-**Last updated:** 2026-11-16
+**Last updated:** 2026-12-03
 **Scope:** napari integration, upstream topic branches, compositional experiments, and pirana consumers
 
 ## Context
 
-Integration includes upstream main through 500295d2b, merged 2026-11-16; see the sync check below. A merged PR is not a reason to revert its old merge: inspect the remaining source delta. Retire a compatibility path when its fix is present in every supported consumer profile.
+Integration includes upstream main through aebf160b8, merged 2026-12-03; see the sync check below. A merged PR is not a reason to revert its old merge: inspect the remaining source delta. Retire a compatibility path when its fix is present in every supported consumer profile.
 
 ## Current Decision
 
@@ -61,6 +61,15 @@ When these merge, reconcile the integration delta rather than simply dropping it
 
 - #9563 reports ADDED `data_indices` counted from the end (`(-2, -1)`), matching `Points.add`. Integration reports positive indices (`(2, 3)`). Pirana is indifferent: its ROI controller ignores ADDED indices and normalizes negative indices for other actions (checked 2026-09-26), so take whichever form upstream accepts.
 - #9442/#9568 add `Dims.axis_locked`, which is separate from integration's owner-lock API that pirana consumes.
+
+### Sync check (2026-12-03)
+
+Merged upstream/main aebf160b8 into integration with `--no-ff` (`39b18de4d`): 59 commits since 500295d2b, among them #9985 (exclude Qt 6.11.3 and 6.12.0, which break sliders), #9871 (`Notification` via `_QtMainWindow`), #9935 (closing notifications), #9799 (overlay draws for new viewboxes), #9584 (paths leaving their plane rasterized as nD lines), #9469 (batched Labels paint stamps) and #9922 (`[tool.uv]` forcing numpy wheels). No carried PR landed; every PR in the retain table, and #9863, is still open upstream.
+
+- Conflict: `pyproject.toml`, integration's `[tool.setuptools_scm.tag]` beside upstream's new `[tool.uv]`; both kept.
+- Conflict: `_qt/widgets/qt_dims.py`. Upstream (in #9932) moved `self.stop()` from the end of `_update_nsliders` to its start, so the animation thread is joined before the sliders it weakly references are removed. Taken as upstream has it; integration's trailing `_on_navigation_lock()` stays after `_on_last_used_changed()`.
+- Tests (macOS, integration `.venv`, PyQt6, `KMP_DUPLICATE_LIB_OK=TRUE NUMBA_THREADING_LAYER=workqueue`): the 12 test files the merge changed plus `test_qt_dims.py`, `test_qt_dims_2.py`, `components/_tests`, `_vispy/_tests`, `layers/base/_tests`, `test_qt_window.py` and `test_qt_viewer.py`: 1702 passed, 69 skipped. `_tests/test_viewer.py`: 139 passed, 2 skipped, 1 xfailed, 3 failed, the same three Points `test_emitting_data_doesnt_change_*` failures recorded on 2026-11-16. The full suite was not run.
+- The fork's `main` was fast-forwarded to aebf160b8, and the upstream tags v0.10.0a0 through v0.10.1rc2 were pushed to the fork, so fork builds now derive `0.10.1rc3.devN`.
 
 ### Sync check (2026-11-16)
 
