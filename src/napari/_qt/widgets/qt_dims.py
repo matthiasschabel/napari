@@ -211,6 +211,10 @@ class QtDims(QWidget):
 
     def _update_nsliders(self):
         """Updates the number of sliders based on the number of dimensions."""
+        # Join the animation thread before removing the sliders: it only
+        # holds a weak reference to its slider, which (depending on the
+        # Qt bindings) may be destroyed as soon as it is removed.
+        self.stop()
         self._trim_sliders(0)
         self._create_sliders(self.dims.ndim)
         self._update_display()
@@ -223,7 +227,6 @@ class QtDims(QWidget):
         # its default (0) no event arrives and the active slider is never
         # marked, so it opens unhighlighted.
         self._on_last_used_changed()
-        self.stop()
         # Freshly created sliders default to enabled; reapply any active lock.
         self._on_navigation_lock()
 
