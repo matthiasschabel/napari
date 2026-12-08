@@ -1,7 +1,7 @@
 # Production fork branch inventory
 
 **Status:** Active
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-08
 **Scope:** napari integration, upstream topic branches, compositional experiments, and pirana consumers
 
 ## Context
@@ -40,6 +40,7 @@ context menu.
 | [#9636](https://github.com/napari/napari/pull/9636) | `feature/shapes-draw-pause` | Pause an in-progress Shapes draw on a slice or axes change. Not carried in integration; see `shapes_draw_pause_plan.md`. |
 | [#9638](https://github.com/napari/napari/pull/9638) | `feature/shapes-draw-anchor` | Let a Shapes draw continue on other slices, anchored to its origin slice; stacked on #9636 (at `ea2b27e0b`). Not carried in integration. |
 | [#9862](https://github.com/napari/napari/pull/9862) | `fix/native-close-window-leak` | A window closed with the title-bar button, Cmd-W or Cmd-Q now runs `Window._teardown()` (theme disconnects, `QtViewer.close()`, drops `_qt_window`) from the accepted Close in `_QtMainWindow.event()`, so the `Viewer` is released. Before, only `Window.close()` cleaned up. The teardown sits in `event()` rather than `closeEvent` so tests that call `closeEvent` with a mocked event (`test_title_bar_close_with_task_status_asks_once` from `fix/close-paths-task-status`) do not tear down a window Qt never closes.  Merged into integration 2026-11-05 (`0c63da14d`, `6040bc60e`). Pirana keeps `NapariCaps.release_window_globals` until this ships in a release it pins to. Left for a follow-up: `_disconnect_theme` disconnects a new lambda for `theme.events.canvas`, which only keeps the small `Window` object alive now. |
+| [#9863](https://github.com/napari/napari/pull/9863) | `fix/close-paths-task-status` | Menu Close and Exit show the pending task status that the title-bar close already showed (closes #9200). Merged into integration 2026-11-05 and again 2026-11-08 (see that sync check); the fork tip `4b8217a56` adds no patch integration lacks. Overlaps #9862 in `_QtMainWindow.closeEvent`: whichever lands second needs a rebase. `feature/task-status-public-quit` is stacked on it. |
 | [#10005](https://github.com/napari/napari/pull/10005) (draft) | `fix/quit-without-viewer` | Exit (Cmd+Q) after the last viewer closed raised `TypeError` (no `Window` to inject into `_close_app`; app-model parents the action to the `QApplication`, so it outlives every window). With no window it now calls `quit_app()`. Stacked on #9862. Merged into integration 2026-12-07 (`b45f2c669`, then `a6e32eb3d` for the rebased head). |
 
 ### Lasso branch, PR not yet opened: retain
