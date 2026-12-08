@@ -527,7 +527,7 @@ def test_exit_after_last_viewer_closed(make_napari_viewer):
     make_napari_viewer().close()
     app = get_app_model()
     with mock.patch(
-        'napari._qt._qapp_model.qactions._file.quit_app'
+        'napari._qt._qapp_model.qactions._file.quit_app', create=True
     ) as mock_quit:
         app.commands.execute_command('napari.window.file.quit_dialog')
     mock_quit.assert_called_once_with()
