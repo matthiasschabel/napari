@@ -1,12 +1,12 @@
 # Production fork branch inventory
 
 **Status:** Active
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-07
 **Scope:** napari integration, upstream topic branches, compositional experiments, and pirana consumers
 
 ## Context
 
-Integration includes upstream main through aebf160b8, merged 2026-12-03; see the sync check below. A merged PR is not a reason to revert its old merge: inspect the remaining source delta. Retire a compatibility path when its fix is present in every supported consumer profile.
+Integration includes upstream main through e15321364, merged 2026-12-07; see the sync check below. A merged PR is not a reason to revert its old merge: inspect the remaining source delta. Retire a compatibility path when its fix is present in every supported consumer profile.
 
 ## Current Decision
 
@@ -39,7 +39,8 @@ context menu.
 | [#9700](https://github.com/napari/napari/pull/9700) | `fix/shapes-lasso-repeated-closing-vertex` | A polygon drawn back onto its first vertex stored it twice. Integration carries it by cherry-pick (2026-10-12). |
 | [#9636](https://github.com/napari/napari/pull/9636) | `feature/shapes-draw-pause` | Pause an in-progress Shapes draw on a slice or axes change. Not carried in integration; see `shapes_draw_pause_plan.md`. |
 | [#9638](https://github.com/napari/napari/pull/9638) | `feature/shapes-draw-anchor` | Let a Shapes draw continue on other slices, anchored to its origin slice; stacked on #9636 (at `ea2b27e0b`). Not carried in integration. |
-| [#9862](https://github.com/napari/napari/pull/9862) (draft) | `fix/native-close-window-leak` | A window closed with the title-bar button, Cmd-W or Cmd-Q now runs `Window._teardown()` (theme disconnects, `QtViewer.close()`, drops `_qt_window`) from the accepted Close in `_QtMainWindow.event()`, so the `Viewer` is released. Before, only `Window.close()` cleaned up. The teardown sits in `event()` rather than `closeEvent` so tests that call `closeEvent` with a mocked event (`test_title_bar_close_with_task_status_asks_once` from `fix/close-paths-task-status`) do not tear down a window Qt never closes.  Merged into integration 2026-11-05 (`0c63da14d`, `6040bc60e`). Pirana keeps `NapariCaps.release_window_globals` until this ships in a release it pins to. Left for a follow-up: `_disconnect_theme` disconnects a new lambda for `theme.events.canvas`, which only keeps the small `Window` object alive now. |
+| [#9862](https://github.com/napari/napari/pull/9862) | `fix/native-close-window-leak` | A window closed with the title-bar button, Cmd-W or Cmd-Q now runs `Window._teardown()` (theme disconnects, `QtViewer.close()`, drops `_qt_window`) from the accepted Close in `_QtMainWindow.event()`, so the `Viewer` is released. Before, only `Window.close()` cleaned up. The teardown sits in `event()` rather than `closeEvent` so tests that call `closeEvent` with a mocked event (`test_title_bar_close_with_task_status_asks_once` from `fix/close-paths-task-status`) do not tear down a window Qt never closes.  Merged into integration 2026-11-05 (`0c63da14d`, `6040bc60e`). Pirana keeps `NapariCaps.release_window_globals` until this ships in a release it pins to. Left for a follow-up: `_disconnect_theme` disconnects a new lambda for `theme.events.canvas`, which only keeps the small `Window` object alive now. |
+| [#10005](https://github.com/napari/napari/pull/10005) (draft) | `fix/quit-without-viewer` | Exit (Cmd+Q) after the last viewer closed raised `TypeError` (no `Window` to inject into `_close_app`; app-model parents the action to the `QApplication`, so it outlives every window). With no window it now calls `quit_app()`. Stacked on #9862. Merged into integration 2026-12-07 (`b45f2c669`, then `a6e32eb3d` for the rebased head). |
 
 ### Lasso branch, PR not yet opened: retain
 
@@ -61,6 +62,14 @@ When these merge, reconcile the integration delta rather than simply dropping it
 
 - #9563 reports ADDED `data_indices` counted from the end (`(-2, -1)`), matching `Points.add`. Integration reports positive indices (`(2, 3)`). Pirana is indifferent: its ROI controller ignores ADDED indices and normalizes negative indices for other actions (checked 2026-09-26), so take whichever form upstream accepts.
 - #9442/#9568 add `Dims.axis_locked`, which is separate from integration's owner-lock API that pirana consumes.
+
+### Sync check (2026-12-07)
+
+Merged upstream/main e15321364 into integration with `--no-ff` (`f63478355`): 10 commits since aebf160b8, among them #9709 (alternating Points colors with `face_color` on an empty layer), #9947 (no extra `current_step` event on a Dims step), #9933 (nested slice deletion in `NestableEventedList`), type hints in `viewer.py`, `transforms.py` and `migrations.py`, and `[tool.uv] required-version = ">=0.13.4"`. No carried PR landed.
+
+- Conflict: `viewer.py`. Upstream (#9677) typed the class attributes (`_window: Window` with no `None` default, an unquoted `WeakSet[Viewer]`) and documented `show_welcome_screen`; integration adds the `closing` event docs and `_closing_emitted`/`_emitting_closing`. Both kept, in upstream's spelling.
+- The changed `pyproject.toml` makes `tools/napari_pin.py check` report the three consumer locks stale until the pin is advanced.
+- Tests (macOS, integration `.venv`, PyQt6, `KMP_DUPLICATE_LIB_OK=TRUE NUMBA_THREADING_LAYER=workqueue`): the 5 test files the merge changed plus `test_qt_dims.py`, `test_qt_dims_2.py`, `test_qt_scrollbar.py`, `components/_tests`, `_vispy/_tests`, `layers/base/_tests`, `test_qt_window.py`, `test_qt_viewer.py`, `test_file_menu.py`, `test_viewer_leaking_layers.py` and `_tests/test_viewer.py`: 1761 collected, 3 failed (the three Points `test_emitting_data_doesnt_change_*` failures recorded on 2026-11-16), 49 skipped. pirana-gui's pirana-viewer, pirana-data-browser and pirana-explorer suites on this integration: 4440 passed, 7 skipped. The full napari suite was not run.
 
 ### Sync check (2026-12-03)
 
