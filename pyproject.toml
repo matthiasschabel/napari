@@ -363,6 +363,7 @@ prefix = "v"
 strict = true
 
 [tool.uv]
+required-version = ">=0.13.4"
 no-build-package = ["numpy"]
 required-environments = [
     "sys_platform == 'win32' and platform_machine == 'AMD64' and python_version == '3.14'",
@@ -625,7 +626,6 @@ project-excludes = [
     'src/napari/utils/events/containers/_nested_list.py',
     'src/napari/utils/events/event.py',
     'src/napari/utils/events/evented_model.py',
-    'src/napari/utils/transforms/transforms.py',
 ]
 
 python-platform = "all"
@@ -654,19 +654,11 @@ matches = "src/napari/components/viewer_model.py"
 errors = { unannotated-return = "ignore", implicit-any-parameter = "ignore" }
 
 [[tool.pyrefly.sub-config]]
-matches = "src/napari/viewer.py"
-errors = { unannotated-return = "ignore", implicit-any-parameter = "ignore" }
-
-[[tool.pyrefly.sub-config]]
 matches = "src/napari/utils/transforms/transform_utils.py"
 errors = { unannotated-return = "ignore", implicit-any-parameter = "ignore" }
 
 [[tool.pyrefly.sub-config]]
 matches = "src/napari/utils/misc.py"
-errors = { unannotated-return = "ignore", implicit-any-parameter = "ignore" }
-
-[[tool.pyrefly.sub-config]]
-matches = "src/napari/utils/migrations.py"
 errors = { unannotated-return = "ignore", implicit-any-parameter = "ignore" }
 
 [[tool.pyrefly.sub-config]]
