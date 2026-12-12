@@ -173,14 +173,16 @@ def test_axis_lock_refuses_moving_a_locked_axis():
 def test_refused_set_emits_no_events():
     dims = Dims(ndim=3, range=((0, 5, 1),) * 3, point=(4, 2, 1))
     dims.lock_axis(0)
-    dims.events.point = Mock()
-    dims.events.current_step = Mock()
+    on_point = Mock()
+    on_current_step = Mock()
+    dims.events.point.connect(on_point)
+    dims.events.current_step.connect(on_current_step)
 
     with pytest.raises(AxisLockedError):
         dims.set_point((0, 1), (1, 5))
 
-    dims.events.point.assert_not_called()
-    dims.events.current_step.assert_not_called()
+    on_point.assert_not_called()
+    on_current_step.assert_not_called()
 
 
 def test_axis_lock_query_and_bulk_setters():
