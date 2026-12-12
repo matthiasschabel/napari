@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 import signal
 import socket
 import weakref
@@ -46,7 +45,6 @@ from napari.utils.events.custom_types import Array
 from napari.utils.misc import StringEnum, is_sequence
 
 QBYTE_FLAG = '!QBYTE_'
-RICH_TEXT_PATTERN = re.compile('<[^\n]+>')
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
@@ -129,8 +127,8 @@ def QImg2array(
         upper-left corner of the rendered region.
     """
     # Fix when  image is provided in wrong format (ex. test on Azure pipelines)
-    if img.format() != QImage.Format_ARGB32:
-        img = img.convertToFormat(QImage.Format_ARGB32)
+    if img.format() != QImage.Format.Format_ARGB32:
+        img = img.convertToFormat(QImage.Format.Format_ARGB32)
     b = img.constBits()
     h, w, c = img.height(), img.width(), 4
 
@@ -161,7 +159,7 @@ def qt_signals_blocked(obj):
 
 @contextmanager
 def event_hook_removed():
-    """Context manager to temporarily remove the PyQt5 input hook"""
+    """Context manager to temporarily remove the PyQt input hook"""
     from qtpy import QtCore
 
     if hasattr(QtCore, 'pyqtRemoveInputHook'):
@@ -213,7 +211,7 @@ def drag_with_pixmap(list_widget: QListWidget) -> QDrag:
     >>> class QListWidget:
     ...     def startDrag(self, supportedActions):
     ...         drag = drag_with_pixmap(self)
-    ...         drag.exec_(supportedActions, Qt.MoveAction)
+    ...         drag.exec(supportedActions, Qt.DropAction.MoveAction)
 
     """
     drag = QDrag(list_widget)
@@ -400,15 +398,8 @@ def _maybe_allow_interrupt(qapp):
 
 
 def qt_might_be_rich_text(text) -> bool:
-    """
-    Check if a text might be rich text in a cross-binding compatible way.
-    """
-    from qtpy.QtCore import Qt as Qt_
-
-    try:
-        return Qt_.mightBeRichText(text)
-    except AttributeError:
-        return bool(RICH_TEXT_PATTERN.search(text))
+    """Check if a text might be rich text, using Qt's heuristic."""
+    return Qt.mightBeRichText(text)
 
 
 def in_qt_main_thread() -> bool:
@@ -451,7 +442,7 @@ _QT_CLASS_FONTS = (
 )
 
 
-def use_tabular_numerals(obj: QWidget | QGuiApplication) -> bool:
+def use_tabular_numerals(obj: QWidget | QGuiApplication) -> None:
     """Render digits in `obj` using tabular numerals, if the font supports it.
 
     This enables the OpenType `tnum` ("tabular numerals") feature, which uses
@@ -460,25 +451,14 @@ def use_tabular_numerals(obj: QWidget | QGuiApplication) -> bool:
     `obj` may be any object with ``font()``/``setFont()``, so this can be
     applied to a single widget or to the ``QApplication``. When applied to the
     application, every widget inherits it, including those with a per-class
-    font, and it survives theme and font size changes. However, an application-level stylesheet would
-    discard it.
+    font, and it survives theme and font size changes. However, an
+    application-level stylesheet would discard it.
 
     Important: if the actual font does not support tabular numerals, this
     will have no effect, because Qt will silently ignore it.
-
-    Returns
-    -------
-    bool
-        True if the feature was requested. False on Qt < 6.7, where
-        ``QFont.setFeature`` does not exist.
     """
-    # QFont.setFeature and QFont.Tag are Qt 6.7+; napari still supports PyQt5.
-    tag = getattr(QFont, 'Tag', None)
-    if tag is None or not hasattr(QFont, 'setFeature'):
-        return False
-
     font = QFont(obj.font())
-    font.setFeature(tag('tnum'), 1)
+    font.setFeature(QFont.Tag('tnum'), 1)
     if isinstance(obj, QGuiApplication):
         # QApplication.setFont also clears the per-class fonts, e.g. the
         # platform's smaller tooltip and header fonts on macOS.
@@ -489,11 +469,10 @@ def use_tabular_numerals(obj: QWidget | QGuiApplication) -> bool:
             for class_name in _QT_CLASS_FONTS:
                 class_font = QApplication.font(class_name)
                 if class_font != font:
-                    class_font.setFeature(tag('tnum'), 1)
+                    class_font.setFeature(QFont.Tag('tnum'), 1)
                     QApplication.setFont(class_font, class_name)
     else:
         obj.setFont(font)
-    return True
 
 
 def get_color(
@@ -528,7 +507,7 @@ def get_color(
 
     dlg = QColorDialog(color, parent=parent)
     new_color: str | np.ndarray | QColor | None = None
-    if dlg.exec_():
+    if dlg.exec():
         new_color = dlg.currentColor()
         if mode == ColorMode.HEX:
             new_color = new_color.name()
@@ -584,7 +563,3 @@ def attr_to_settr(obj, name: str, q_object: QObject, setter: str) -> Callable:
     getattr(obj.events, name).connect(callback)
 
     return callback
-
-
-def checked_to_bool(value: Qt.CheckState) -> bool:
-    return Qt.CheckState(value) == Qt.CheckState.Checked
