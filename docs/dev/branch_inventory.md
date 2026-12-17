@@ -1,7 +1,7 @@
 # Production fork branch inventory
 
 **Status:** Active
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-16
 **Scope:** napari integration, upstream topic branches, compositional experiments, and pirana consumers
 
 ## Context
@@ -31,7 +31,6 @@ context menu.
 | [#9275](https://github.com/napari/napari/pull/9275) | `feature/shapes-drawing-state` | Retain pending upstream review; preserve production adaptations. |
 | [#9335](https://github.com/napari/napari/pull/9335) | `feature/vectors-feature-color-mapping-controls` | Retain pending upstream review; preserve production adaptations. |
 | [#9462](https://github.com/napari/napari/pull/9462) | `fix/dock-widget-size-policy` | Integration carries the PR head verbatim again since 2026-10-04 (it was lost when #9484's revert merged in via e33f37a6a). The dock file differs from the PR head only by #9532's minimum-shrink carry. |
-| [#9328](https://github.com/napari/napari/pull/9328) | `fix/settings-reset-announces-every-field` | Retain pending upstream review; preserve production adaptations. |
 | [#9419](https://github.com/napari/napari/pull/9419) | `perf/shapes-staged-creation` | Retain pending upstream review; preserve production adaptations. |
 | [#9561](https://github.com/napari/napari/pull/9561) | `fix/nan-color-fast-math` | NaN `nan_color` stopgap; superseded by vispy#2796 once napari's minimum vispy includes it. |
 | [#9562](https://github.com/napari/napari/pull/9562) | `fix/shapes-finish-drawing-emit-order` | Clear `_is_creating` before `_finish_drawing` emits. |
@@ -41,7 +40,7 @@ context menu.
 | [#9638](https://github.com/napari/napari/pull/9638) | `feature/shapes-draw-anchor` | Let a Shapes draw continue on other slices, anchored to its origin slice; stacked on #9636 (at `ea2b27e0b`). Not carried in integration. |
 | [#9862](https://github.com/napari/napari/pull/9862) | `fix/native-close-window-leak` | A window closed with the title-bar button, Cmd-W or Cmd-Q now runs `Window._teardown()` (theme disconnects, `QtViewer.close()`, drops `_qt_window`) from the accepted Close in `_QtMainWindow.event()`, so the `Viewer` is released. Before, only `Window.close()` cleaned up. The teardown sits in `event()` rather than `closeEvent` so tests that call `closeEvent` with a mocked event (`test_title_bar_close_with_task_status_asks_once` from `fix/close-paths-task-status`) do not tear down a window Qt never closes.  Merged into integration 2026-11-05 (`0c63da14d`, `6040bc60e`). Pirana keeps `NapariCaps.release_window_globals` until this ships in a release it pins to. Left for a follow-up: `_disconnect_theme` disconnects a new lambda for `theme.events.canvas`, which only keeps the small `Window` object alive now. |
 | [#9863](https://github.com/napari/napari/pull/9863) | `fix/close-paths-task-status` | Menu Close and Exit show the pending task status that the title-bar close already showed (closes #9200). Merged into integration 2026-11-05 and again 2026-11-08 (see that sync check); the fork tip `4b8217a56` adds no patch integration lacks. Overlaps #9862 in `_QtMainWindow.closeEvent`: whichever lands second needs a rebase. `feature/task-status-public-quit` is stacked on it. |
-| [#10005](https://github.com/napari/napari/pull/10005) (draft) | `fix/quit-without-viewer` | Exit (Cmd+Q) after the last viewer closed raised `TypeError` (no `Window` to inject into `_close_app`; app-model parents the action to the `QApplication`, so it outlives every window). With no window it now calls `quit_app()`. Stacked on #9862. Merged into integration 2026-12-07 (`b45f2c669`, then `a6e32eb3d` for the rebased head). |
+| [#10005](https://github.com/napari/napari/pull/10005) | `fix/quit-without-viewer` | Exit (Cmd+Q) after the last viewer closed raised `TypeError` (no `Window` to inject into `_close_app`; app-model parents the action to the `QApplication`, so it outlives every window). With no window it now calls `quit_app()`. Stacked on #9862. Merged into integration 2026-12-07 (`b45f2c669`, then `a6e32eb3d` for the rebased head). Preferences (Cmd+,) raised the same error and now does nothing with no window (`e66ee0ca1`, cherry-picked 2026-12-16 as `4681ff55e`). |
 | [#10038](https://github.com/napari/napari/pull/10038) (draft) | `fix/layer-removal-gl-context` | Layer removal flushes queued graphics commands in the owning canvas’s OpenGL context. [Fork PR #1](https://github.com/matthiasschabel/napari/pull/1) carries `9cd482d14` as `4ee2a5cbd` on `e15321364`, merged into integration on 2026-12-15 (`82aabaffd`). |
 
 ### Lasso branch, PR not yet opened: retain
@@ -62,6 +61,7 @@ Cut from upstream main and cherry-picked onto integration on 2026-10-12. Togethe
 
 When these merge, reconcile the integration delta rather than simply dropping it:
 
+- #9328 merged upstream 2026-12-15 (`0c4133fa5`) and is not yet in integration. Merging upstream/main 4e2f67109 conflicts in `qt_dims_slider.py` and `test_qt_dims_slider.py`. The topic branch was deleted on 2026-12-16 at its merged head `03073bb07`.
 - #9563 reports ADDED `data_indices` counted from the end (`(-2, -1)`), matching `Points.add`. Integration reports positive indices (`(2, 3)`). Pirana is indifferent: its ROI controller ignores ADDED indices and normalizes negative indices for other actions (checked 2026-09-26), so take whichever form upstream accepts.
 - #9442/#9568 add `Dims.axis_locked`, which is separate from integration's owner-lock API that pirana consumes.
 
