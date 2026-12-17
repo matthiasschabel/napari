@@ -6,7 +6,7 @@
 
 ## Context
 
-Integration includes upstream main through e15321364, merged 2026-12-07; see the sync check below. A merged PR is not a reason to revert its old merge: inspect the remaining source delta. Retire a compatibility path when its fix is present in every supported consumer profile.
+Integration includes upstream main through 4e2f67109, merged 2026-12-16; see the sync check below. A merged PR is not a reason to revert its old merge: inspect the remaining source delta. Retire a compatibility path when its fix is present in every supported consumer profile.
 
 ## Current Decision
 
@@ -61,9 +61,18 @@ Cut from upstream main and cherry-picked onto integration on 2026-10-12. Togethe
 
 When these merge, reconcile the integration delta rather than simply dropping it:
 
-- #9328 merged upstream 2026-12-15 (`0c4133fa5`) and is not yet in integration. Merging upstream/main 4e2f67109 conflicts in `qt_dims_slider.py` and `test_qt_dims_slider.py`. The topic branch was deleted on 2026-12-16 at its merged head `03073bb07`.
 - #9563 reports ADDED `data_indices` counted from the end (`(-2, -1)`), matching `Points.add`. Integration reports positive indices (`(2, 3)`). Pirana is indifferent: its ROI controller ignores ADDED indices and normalizes negative indices for other actions (checked 2026-09-26), so take whichever form upstream accepts.
 - #9442/#9568 add `Dims.axis_locked`, which is separate from integration's owner-lock API that pirana consumes.
+
+### Sync check (2026-12-16)
+
+Merged upstream/main 4e2f67109 into integration with `--no-ff` (`1ff118e4d`): 25 commits since e15321364, among them #10017 (continuous auto-contrast computed once per slice), #9946 (Shapes mesh corruption when rotate/flip changes the vertex count), #10026 (crosshair line thickness), #9939 (notification text clipping) and #10020 (deprecated-property warnings in `EventedModel`). #9328 landed (`0c4133fa5`) and left the retain table; its branch was deleted at the merged head `03073bb07`.
+
+- Conflict: `qt_dims_slider.py` and `test_qt_dims_slider.py`. Integration already carried all of #9328, beside its own #9326 cycle-time and axis-lock code, so integration's side was kept.
+- #9862's review change to its leak test (`2f62e13f1`) was cherry-picked as `b1eea2b90`.
+- The pirana pins were not touched. The `pyproject.toml` change may make `tools/napari_pin.py check` report the consumer locks stale until the pin is advanced.
+- The `.venv` had `npe2` 0.9.0 although napari requires `>=0.10.0`, which failed the plugin-widget tests; it is now 0.10.2.
+- Tests (macOS, integration `.venv`, PyQt6, `KMP_DUPLICATE_LIB_OK=TRUE NUMBA_THREADING_LAYER=workqueue`): `_qt`, `_vispy/_tests`, `components`, `layers/{shapes,image,base,utils}`, `utils/events`, `utils/_tests`, `plugins`, `test_view_layers.py`, `test_viewer.py` and `test_with_screenshot.py`. Seven failures remain, the same seven as before the merge: four `test_value_3d` cases and the three Points `test_emitting_data_doesnt_change_*`. The full suite and pirana-gui's fork suites were not run.
 
 ### Sync check (2026-12-07)
 
